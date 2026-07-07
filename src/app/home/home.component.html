@@ -1,0 +1,120 @@
+<div class="header">
+  <div class="header-badge">Guia Completo</div>
+  <h1>100 Phrasal Verbs<br><span>Essenciais do Inglês</span></h1>
+  <p>Múltiplos significados e exemplos reais para cada um</p>
+</div>
+
+<div class="controls">
+  <div class="controls-inner">
+    <div class="search-wrap">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" [value]="currentSearch" (input)="updateSearch($event)" placeholder="Buscar phrasal verb, tradução ou exemplo...">
+    </div>
+    <div class="filter-group">
+      <button class="filter-btn" [class.active]="currentCat === 'all'" (click)="setCategory('all')">Todos</button>
+      <button class="filter-btn" [class.active]="currentCat === 'movement'" (click)="setCategory('movement')">Movimento</button>
+      <button class="filter-btn" [class.active]="currentCat === 'communication'" (click)="setCategory('communication')">Comunicação</button>
+      <button class="filter-btn" [class.active]="currentCat === 'mental'" (click)="setCategory('mental')">Mental</button>
+      <button class="filter-btn" [class.active]="currentCat === 'action'" (click)="setCategory('action')">Ação</button>
+      <button class="filter-btn" [class.active]="currentCat === 'relationship'" (click)="setCategory('relationship')">Relação</button>
+    </div>
+    <div class="stats">Exibindo <strong>{{ filteredData().length }}</strong> de {{ rankedData.length }}</div>
+    <button class="benchmark-btn" id="bmBtn" routerLink="/avaliacao">
+      @if (session && doneCount === 100) {
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+        Ver resultado
+      } @else if (session && doneCount > 0) {
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Continuar avaliação
+      } @else {
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Me avalie
+      }
+    </button>
+  </div>
+</div>
+
+<!-- RESUME BANNER -->
+@if (session) {
+  <div id="resumeBanner" class="resume-banner" style="display:flex; padding-left:2rem; padding-right:2rem;">
+    <div class="resume-banner-text">
+      <strong id="resumeTitle">{{ (100 - doneCount) === 0 ? 'Avaliação concluída — ver resultados' : 'Avaliação em andamento — ' + doneCount + '/100 concluídos' }}</strong>
+      <span id="resumeSubtitle">{{ (100 - doneCount) > 0 ? (100 - doneCount) + ' phrasal verb(s) restantes' : 'Clique para visualizar seu resultado completo' }}</span>
+    </div>
+    <button class="resume-banner-btn" routerLink="/avaliacao">Continuar</button>
+    <button class="resume-banner-close" (click)="clearSession()">×</button>
+  </div>
+}
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot ld-movement"></div>Movimento / Direção</div>
+  <div class="legend-item"><div class="legend-dot ld-communication"></div>Comunicação / Fala</div>
+  <div class="legend-item"><div class="legend-dot ld-mental"></div>Mental / Emocional</div>
+  <div class="legend-item"><div class="legend-dot ld-action"></div>Ação / Processo</div>
+  <div class="legend-item"><div class="legend-dot ld-relationship"></div>Relação / Social</div>
+</div>
+
+<div class="main">
+  <div class="grid">
+    @if (filteredData().length === 0) {
+      <div class="empty">
+        <div class="empty-icon">&#128269;</div>
+        <h3>Nenhum resultado encontrado</h3>
+        <p>Tente outra busca ou categoria.</p>
+      </div>
+    }
+
+    @for (item of filteredData(); track item.verb) {
+      <div class="card" [class.collapsed]="!item.expanded && item.meanings.length > 1" [class.card-assessed]="assessments[item.verb]">
+        @if (assessments[item.verb]) {
+          <span class="card-assessed-badge">Nível {{ assessments[item.verb].level }}</span>
+        }
+        <div class="card-head" (click)="toggleCard(item)">
+          <div class="card-num">#{{ item.rank }}</div>
+          <div class="card-title-wrap">
+            <div class="card-verb">
+              <span class="card-verb-parts">
+                <span class="verb-base" [innerHTML]="highlight(item.base, currentSearch)"></span>
+                @if (item.particle) {
+                  <span class="verb-particle">&nbsp;<span [innerHTML]="highlight(item.particle, currentSearch)"></span></span>
+                }
+              </span>
+            </div>
+            <div class="card-translation" [innerHTML]="highlight(item.translation, currentSearch)"></div>
+          </div>
+          <span class="cat-badge cat-{{ item.cat }}">{{ catLabels[item.cat] }}</span>
+        </div>
+        <div class="card-body">
+          @for (m of item.meanings; track m.def; let i = $index) {
+            <div class="meaning-block">
+              <div class="meaning-label">{{ item.meanings.length > 1 ? 'Sentido ' + (i + 1) : 'Significado' }}</div>
+              <div class="meaning-def" [innerHTML]="highlight(m.def, currentSearch)"></div>
+              <ul class="example-list">
+                @for (ex of m.examples; track ex[0]) {
+                  <li>
+                    <span [innerHTML]="highlight(ex[0], currentSearch)"></span>
+                    <em><span [innerHTML]="highlight(ex[1], currentSearch)"></span></em>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+        </div>
+        @if (item.meanings.length > 1) {
+          <button class="show-more-btn" (click)="toggleCard(item)">
+            @if (!item.expanded) {
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg> Ver todos os {{ item.meanings.length }} sentidos
+            } @else {
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg> Recolher
+            }
+          </button>
+        }
+      </div>
+    }
+  </div>
+</div>
+
+<div class="footer">
+  <strong>100 Phrasal Verbs Essenciais</strong> · Para falantes de português aprendendo inglês<br>
+  Cada verbo inclui múltiplos significados com exemplos contextualizados
+</div>

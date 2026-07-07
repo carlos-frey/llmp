@@ -1,0 +1,94 @@
+<div class="benchmark-container">
+  <div class="bm-header">
+    <button class="bm-back" routerLink="/">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      Voltar
+    </button>
+    <div class="bm-title">Avaliação de Nível</div>
+  </div>
+
+  @if (!showResults) {
+    @if (currentItem) {
+      <div class="bm-content">
+        <div class="bm-progress-wrap">
+          <div class="bm-progress-meta">
+            <span class="bm-progress-label">Progresso da avaliação</span>
+            <span class="bm-progress-count">{{ doneCount }} / 100</span>
+          </div>
+          <div class="bm-progress-bar">
+            <div class="bm-progress-fill" [style.width.%]="doneCount"></div>
+          </div>
+        </div>
+
+        <div class="bm-card">
+          <div class="bm-rank-badge">Frequência de uso: <span>#{{ currentItem.rank }}</span> de 100</div>
+          <div class="bm-verb-title">
+            <span class="vb">{{ currentItem.base }}</span>{{ currentItem.particle ? ' ' + currentItem.particle : '' }}
+          </div>
+          <div class="bm-verb-translation">{{ currentItem.translation }}</div>
+          
+          <div class="bm-field mt-6">
+            <label class="bm-label">Seu nível com este phrasal verb</label>
+            <div class="bm-scale">
+              <div class="bm-scale-opt">
+                <input type="radio" name="bmLevel" id="lvl1" [value]="1" [checked]="bmLevel === 1" (change)="setBmLevel(1)">
+                <label for="lvl1">
+                  <span class="bm-scale-num">1</span>
+                  <span class="bm-scale-desc">Nunca vi</span>
+                </label>
+              </div>
+              <div class="bm-scale-opt">
+                <input type="radio" name="bmLevel" id="lvl2" [value]="2" [checked]="bmLevel === 2" (change)="setBmLevel(2)">
+                <label for="lvl2">
+                  <span class="bm-scale-num">2</span>
+                  <span class="bm-scale-desc">Já vi, não uso</span>
+                </label>
+              </div>
+              <div class="bm-scale-opt">
+                <input type="radio" name="bmLevel" id="lvl3" [value]="3" [checked]="bmLevel === 3" (change)="setBmLevel(3)">
+                <label for="lvl3">
+                  <span class="bm-scale-num">3</span>
+                  <span class="bm-scale-desc">Entendo</span>
+                </label>
+              </div>
+              <div class="bm-scale-opt">
+                <input type="radio" name="bmLevel" id="lvl4" [value]="4" [checked]="bmLevel === 4" (change)="setBmLevel(4)">
+                <label for="lvl4">
+                  <span class="bm-scale-num">4</span>
+                  <span class="bm-scale-desc">Uso com confiança</span>
+                </label>
+              </div>
+              <div class="bm-scale-opt">
+                <input type="radio" name="bmLevel" id="lvl5" [value]="5" [checked]="bmLevel === 5" (change)="setBmLevel(5)">
+                <label for="lvl5">
+                  <span class="bm-scale-num">5</span>
+                  <span class="bm-scale-desc">Uso naturalmente</span>
+                </label>
+              </div>
+            </div>
+          </div>
+          
+          <div class="bm-field mt-4">
+            <label class="bm-label">Exemplo seu <span class="optional">(opcional)</span></label>
+            <textarea class="bm-textarea" placeholder="Escreva uma frase usando este phrasal verb..." [value]="bmExample" (input)="updateBmExample($event)"></textarea>
+          </div>
+        </div>
+
+        <div class="bm-actions">
+          <button class="bm-btn-skip" (click)="skipVerb()">Pular</button>
+          <button class="bm-btn-next" (click)="submitVerb()" [disabled]="!bmLevel">
+            Próximo
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </div>
+    }
+  } @else {
+    <div class="bm-content results-content">
+      <div id="resContent" [innerHTML]="resultsHtml"></div>
+      <div class="restart-wrap">
+        <button class="restart-btn" (click)="restartBenchmark()">Refazer avaliação</button>
+      </div>
+    </div>
+  }
+</div>
